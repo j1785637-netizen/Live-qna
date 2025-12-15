@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, Question, Page, UserRole, QuestionStatus } from './types';
 import * as API from './services/mockBackend';
 import { generateAiAnswer } from './services/geminiService';
@@ -11,7 +11,11 @@ import {
   AlertCircle, 
   TrendingUp, 
   MessageCircle,
-  Sparkles
+  Sparkles,
+  Crown,
+  Shield,
+  Zap,
+  Clock
 } from 'lucide-react';
 
 // --- SUB-COMPONENTS ---
@@ -32,32 +36,53 @@ const Login = ({ onLogin, onNavigate }: { onLogin: (u: User) => void, onNavigate
     if (res) {
       onLogin(res.user);
     } else {
-      setError('Invalid credentials. Try admin@qna.com / admin123');
+      setError('Invalid credentials.');
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-      <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-6 text-gray-800 text-center">Admin Login</h2>
-        {error && <div className="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm">{error}</div>}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Email</label>
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-slate-950">
+      {/* Dynamic Background */}
+      <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-purple-900/20 rounded-full blur-[120px] animate-pulse"></div>
+      <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-amber-700/10 rounded-full blur-[120px] animate-pulse" style={{animationDelay: '1s'}}></div>
+
+      <div className="glass-panel p-10 rounded-3xl shadow-2xl w-full max-w-md relative z-10 animate-fade-in border-t border-white/10">
+        <div className="text-center mb-10">
+           <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-slate-900 to-black border border-amber-500/30 shadow-[0_0_30px_rgba(245,158,11,0.2)] mb-6 transform rotate-3 hover:rotate-0 transition-transform duration-500 group cursor-pointer">
+              <Crown className="w-10 h-10 text-gold-gradient drop-shadow-lg group-hover:scale-110 transition-transform" />
+           </div>
+           <h2 className="text-4xl font-display font-bold text-white mb-2 text-bulge cursor-default">
+             Admin <span className="text-gold-gradient">Portal</span>
+           </h2>
+           <p className="text-purple-200/60 text-sm tracking-wide">Authenticate to moderate the stream.</p>
+        </div>
+
+        {error && (
+          <div className="bg-red-500/10 border border-red-500/20 text-red-200 p-4 rounded-xl mb-6 text-sm flex items-center animate-pulse">
+            <AlertCircle className="w-5 h-5 mr-3 text-red-400" />
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="group">
+            <label className="block text-xs uppercase tracking-widest font-bold text-amber-500/80 mb-2 ml-1 group-focus-within:text-amber-400 transition-colors">Email Address</label>
             <input 
               type="email" 
               required 
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="w-full bg-black/40 border border-white/10 text-white px-5 py-4 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500/50 transition-all placeholder-white/20 hover:bg-black/60"
+              placeholder="admin@qna.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Password</label>
+          <div className="group">
+            <label className="block text-xs uppercase tracking-widest font-bold text-amber-500/80 mb-2 ml-1 group-focus-within:text-amber-400 transition-colors">Password</label>
             <input 
               type="password" 
               required 
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="w-full bg-black/40 border border-white/10 text-white px-5 py-4 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500/50 transition-all placeholder-white/20 hover:bg-black/60"
+              placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
@@ -65,21 +90,30 @@ const Login = ({ onLogin, onNavigate }: { onLogin: (u: User) => void, onNavigate
           <button 
             type="submit" 
             disabled={loading}
-            className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+            className="w-full py-4 px-6 bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 bg-[length:200%_auto] hover:bg-[position:right_center] text-black font-bold text-lg rounded-xl shadow-[0_0_20px_rgba(245,158,11,0.3)] hover:shadow-[0_0_30px_rgba(245,158,11,0.5)] transform hover:-translate-y-1 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? 'Logging in...' : 'Sign In'}
+            {loading ? 'Verifying Credentials...' : 'Access Dashboard'}
           </button>
         </form>
-        <div className="mt-4 text-center">
-          <p className="text-sm text-gray-600">
-            For demo: <span className="font-mono bg-gray-100 px-1">admin@qna.com</span> / <span className="font-mono bg-gray-100 px-1">admin123</span>
-          </p>
-          <button onClick={() => onNavigate('REGISTER')} className="mt-2 text-sm text-blue-600 hover:underline">
-            Register new account
-          </button>
-          <button onClick={() => onNavigate('DASHBOARD')} className="mt-2 block w-full text-sm text-gray-500 hover:underline">
-            Continue as Guest
-          </button>
+
+        <div className="mt-8 pt-6 border-t border-white/5 space-y-4">
+          <div className="bg-slate-900/50 rounded-lg p-4 border border-white/5 text-center">
+             <p className="text-xs text-slate-400 mb-2 uppercase tracking-wide font-semibold">Admin Credentials</p>
+             <div className="flex justify-center gap-4 text-sm font-mono text-amber-300">
+               <span className="bg-black/30 px-2 py-1 rounded">admin@qna.com</span>
+               <span className="text-slate-500">|</span>
+               <span className="bg-black/30 px-2 py-1 rounded">admin123</span>
+             </div>
+          </div>
+          
+          <div className="flex justify-between items-center text-sm px-2">
+            <button onClick={() => onNavigate('REGISTER')} className="text-purple-400 hover:text-white transition-colors">
+              Create Account
+            </button>
+            <button onClick={() => onNavigate('DASHBOARD')} className="text-slate-400 hover:text-white transition-colors flex items-center group">
+              Enter as Guest <span className="ml-1 group-hover:translate-x-1 transition-transform">→</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -101,26 +135,32 @@ const Register = ({ onLogin, onNavigate }: { onLogin: (u: User) => void, onNavig
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-      <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-6 text-gray-800 text-center">Create Account</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Username</label>
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-slate-950">
+      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-b from-purple-900/20 to-transparent rounded-full blur-3xl opacity-50"></div>
+      
+      <div className="glass-panel p-10 rounded-3xl shadow-2xl w-full max-w-md border border-white/10 relative z-10 animate-fade-in">
+        <div className="text-center mb-8">
+           <h2 className="text-3xl font-display font-bold text-white mb-2 text-bulge">Join the <span className="text-purple-gradient">Elite</span></h2>
+           <p className="text-slate-400 text-sm">Create your digital identity.</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="group">
+            <label className="block text-xs uppercase tracking-widest font-bold text-purple-400/80 mb-2 ml-1">Username</label>
             <input 
               type="text" 
               required 
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="w-full bg-black/40 border border-white/10 text-white px-5 py-4 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-all placeholder-white/20"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Email</label>
+          <div className="group">
+            <label className="block text-xs uppercase tracking-widest font-bold text-purple-400/80 mb-2 ml-1">Email</label>
             <input 
               type="email" 
               required 
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="w-full bg-black/40 border border-white/10 text-white px-5 py-4 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-all placeholder-white/20"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -128,13 +168,13 @@ const Register = ({ onLogin, onNavigate }: { onLogin: (u: User) => void, onNavig
           <button 
             type="submit" 
             disabled={loading}
-            className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50"
+            className="w-full py-4 px-6 bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white font-bold text-lg rounded-xl shadow-[0_0_20px_rgba(126,34,206,0.4)] transform hover:-translate-y-1 transition-all duration-300 disabled:opacity-50"
           >
-            {loading ? 'Creating...' : 'Register'}
+            {loading ? 'Creating...' : 'Initialize Account'}
           </button>
         </form>
-        <div className="mt-4 text-center">
-          <button onClick={() => onNavigate('LOGIN')} className="text-sm text-blue-600 hover:underline">
+        <div className="mt-8 text-center border-t border-white/5 pt-6">
+          <button onClick={() => onNavigate('LOGIN')} className="text-sm text-amber-400 hover:text-amber-300 transition-colors font-medium">
             Already have an account? Login
           </button>
         </div>
@@ -147,41 +187,36 @@ const Register = ({ onLogin, onNavigate }: { onLogin: (u: User) => void, onNavig
 const Dashboard = ({ user, onLogout }: { user: User | null, onLogout: () => void }) => {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [newQuestion, setNewQuestion] = useState('');
+  const [guestName, setGuestName] = useState('');
   const [validationError, setValidationError] = useState('');
   const [replyContent, setReplyContent] = useState<{[key: string]: string}>({});
   const [loadingAI, setLoadingAI] = useState<string | null>(null);
 
-  // Poll for updates (Simulates WebSockets)
   useEffect(() => {
     const fetchQuestions = async () => {
       const data = await API.mockGetQuestions();
-      // Only update if something changed (JSON comparison for simplicity in this demo)
       setQuestions(prev => {
         if (JSON.stringify(prev) !== JSON.stringify(data)) return data;
         return prev;
       });
     };
-
-    fetchQuestions(); // Initial fetch
-    const interval = setInterval(fetchQuestions, 2000); // Poll every 2s
+    fetchQuestions();
+    const interval = setInterval(fetchQuestions, 2000);
     return () => clearInterval(interval);
   }, []);
 
   const handlePostQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
     setValidationError('');
-
-    // Requirement: Use AJAX XLMHttpRequest Object for validation
+    // AJAX XMLHttpRequest Validation logic from services
     const isValid = await API.validateWithXHR(newQuestion);
-    
     if (!isValid) {
-      setValidationError('Question cannot be blank (validated via XHR).');
+      setValidationError('Question cannot be empty.');
       return;
     }
-
-    await API.mockPostQuestion(newQuestion, user);
+    // Pass guestName if available
+    await API.mockPostQuestion(newQuestion, user, guestName);
     setNewQuestion('');
-    // Optimistic update or wait for poll
     const updated = await API.mockGetQuestions();
     setQuestions(updated);
   };
@@ -189,10 +224,8 @@ const Dashboard = ({ user, onLogout }: { user: User | null, onLogout: () => void
   const handlePostAnswer = async (qId: string) => {
     const content = replyContent[qId];
     if (!content || !content.trim()) return;
-
     await API.mockPostAnswer(qId, content, user);
     setReplyContent(prev => ({ ...prev, [qId]: '' }));
-    // Immediate refresh
     const updated = await API.mockGetQuestions();
     setQuestions(updated);
   };
@@ -206,32 +239,44 @@ const Dashboard = ({ user, onLogout }: { user: User | null, onLogout: () => void
   const handleAskAI = async (qId: string, qContent: string) => {
     setLoadingAI(qId);
     const aiAnswer = await generateAiAnswer(qContent);
-    await API.mockPostAnswer(qId, aiAnswer, null, true); // true = isAi
+    await API.mockPostAnswer(qId, aiAnswer, null, true);
     setLoadingAI(null);
     const updated = await API.mockGetQuestions();
     setQuestions(updated);
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-slate-950 flex flex-col relative selection:bg-purple-500/30 selection:text-white">
+      {/* Decorative Top Line */}
+      <div className="fixed top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-amber-500 to-transparent z-50 shadow-[0_0_10px_#f59e0b]"></div>
+      
       {/* NAVBAR */}
-      <nav className="bg-white shadow-sm sticky top-0 z-10">
+      <nav className="glass-panel sticky top-0 z-40 border-b border-white/5 shadow-2xl backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex items-center">
-              <MessageCircle className="h-8 w-8 text-blue-600" />
-              <span className="ml-2 text-xl font-bold text-gray-800">Q&A Live</span>
+          <div className="flex justify-between h-20">
+            <div className="flex items-center gap-4 group">
+              <div className="bg-gradient-to-br from-amber-500 to-orange-600 p-2.5 rounded-xl shadow-lg shadow-amber-500/20 transform group-hover:rotate-12 transition-transform duration-300">
+                 <MessageCircle className="h-6 w-6 text-white fill-white/20" />
+              </div>
+              <span className="text-2xl font-display font-bold tracking-tight text-white text-bulge">
+                Q&A <span className="text-gold-gradient">Master</span>
+              </span>
             </div>
             <div className="flex items-center space-x-4">
               {user ? (
-                <div className="flex items-center text-sm font-medium text-gray-700 bg-gray-100 py-1 px-3 rounded-full">
-                  <UserCircle className="h-5 w-5 mr-2 text-blue-500" />
-                  {user.username} {user.role === UserRole.ADMIN && <span className="ml-1 text-xs bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded">Admin</span>}
+                <div className="flex items-center pl-4 pr-1.5 py-1.5 rounded-full bg-black/40 border border-white/10 hover:border-white/20 transition-colors">
+                  <div className="flex flex-col items-end mr-3">
+                     <span className="text-[10px] text-amber-500 uppercase tracking-widest font-bold">{user.role === UserRole.ADMIN ? 'Admin' : 'Member'}</span>
+                     <span className="text-sm font-semibold text-white leading-none">{user.username}</span>
+                  </div>
+                  <div className={`p-2 rounded-full ${user.role === UserRole.ADMIN ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-lg shadow-amber-500/20' : 'bg-gradient-to-r from-purple-500 to-indigo-600 text-white shadow-lg shadow-purple-500/20'}`}>
+                    {user.role === UserRole.ADMIN ? <Crown className="h-4 w-4" /> : <UserCircle className="h-4 w-4" />}
+                  </div>
                 </div>
               ) : (
-                <span className="text-sm text-gray-500">Guest Mode</span>
+                <span className="text-sm font-bold text-slate-400 bg-black/30 px-4 py-2 rounded-full border border-white/5 uppercase tracking-wider">Guest Access</span>
               )}
-              <button onClick={onLogout} className="p-2 rounded-full hover:bg-gray-100 text-gray-500" title="Logout / Exit">
+              <button onClick={onLogout} className="p-3 rounded-full bg-white/5 text-slate-400 hover:bg-red-500/10 hover:text-red-400 transition-all border border-transparent hover:border-red-500/30" title="Exit">
                 <LogOut className="h-5 w-5" />
               </button>
             </div>
@@ -240,94 +285,121 @@ const Dashboard = ({ user, onLogout }: { user: User | null, onLogout: () => void
       </nav>
 
       {/* MAIN CONTENT */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-8 sm:px-6">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-12 sm:px-6 relative z-10">
         
         {/* SUBMIT QUESTION FORM */}
-        <div className="bg-white rounded-lg shadow-md p-6 mb-8 border-l-4 border-blue-500">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-            <MessageSquarePlus className="h-5 w-5 mr-2" />
-            Ask a Question
-          </h3>
-          <form onSubmit={handlePostQuestion} className="relative">
-            <input
-              type="text"
-              value={newQuestion}
-              onChange={(e) => setNewQuestion(e.target.value)}
-              placeholder="What's on your mind?"
-              className="w-full border border-gray-300 rounded-lg pl-4 pr-12 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm"
-            />
-            <button 
-              type="submit"
-              className="absolute right-2 top-2 bg-blue-600 text-white p-1.5 rounded-md hover:bg-blue-700 transition"
-            >
-              <Send className="h-5 w-5" />
-            </button>
-          </form>
-          {validationError && <p className="text-red-500 text-sm mt-2 flex items-center"><AlertCircle className="h-4 w-4 mr-1"/> {validationError}</p>}
+        <div className="glass-panel rounded-3xl p-[1px] mb-12 shadow-2xl shadow-purple-900/10 bg-gradient-to-br from-white/10 to-transparent">
+            <div className="bg-slate-900/90 rounded-[23px] p-8 border border-white/5 backdrop-blur-xl">
+              <h3 className="text-2xl font-display font-bold text-white mb-6 flex items-center text-bulge">
+                <Zap className="h-6 w-6 mr-3 text-amber-400 fill-amber-400/20" />
+                Submit a Query
+              </h3>
+              <form onSubmit={handlePostQuestion} className="space-y-4 relative group">
+                {!user && (
+                    <div className="relative">
+                        <label className="text-xs uppercase font-bold text-purple-400 ml-2 mb-1 block tracking-wider">Name (Optional)</label>
+                        <input
+                        type="text"
+                        value={guestName}
+                        onChange={(e) => setGuestName(e.target.value)}
+                        placeholder="Your Name (e.g. Alex)"
+                        className="w-full bg-black/50 border border-white/10 text-white rounded-2xl px-6 py-3 focus:ring-2 focus:ring-amber-500/50 focus:border-transparent shadow-inner transition-all placeholder-white/20 text-md hover:bg-black/70"
+                        />
+                    </div>
+                )}
+                <div className="relative">
+                     <label className="text-xs uppercase font-bold text-amber-500 ml-2 mb-1 block tracking-wider">Question</label>
+                    <input
+                    type="text"
+                    value={newQuestion}
+                    onChange={(e) => setNewQuestion(e.target.value)}
+                    placeholder="What is on your mind?"
+                    className="w-full bg-black/50 border border-white/10 text-white rounded-2xl pl-6 pr-16 py-5 focus:ring-2 focus:ring-amber-500/50 focus:border-transparent shadow-inner transition-all placeholder-white/20 text-lg hover:bg-black/70"
+                    />
+                    <button 
+                    type="submit"
+                    className="absolute right-3 top-8 bottom-3 bg-gradient-to-r from-amber-500 to-orange-600 text-black px-6 rounded-xl font-bold hover:shadow-[0_0_15px_rgba(245,158,11,0.4)] transition-all active:scale-95 flex items-center justify-center transform hover:-translate-x-1"
+                    >
+                    <Send className="h-5 w-5" />
+                    </button>
+                </div>
+              </form>
+              {validationError && <p className="text-red-400 text-sm mt-4 flex items-center font-bold animate-pulse bg-red-400/10 p-2 rounded-lg inline-flex"><AlertCircle className="h-4 w-4 mr-2"/> {validationError}</p>}
+            </div>
         </div>
 
         {/* QUESTIONS LIST */}
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-800">Live Questions ({questions.length})</h2>
-            <span className="flex items-center text-xs text-gray-500">
-              <span className="w-2 h-2 bg-green-500 rounded-full mr-1 animate-pulse"></span>
-              Live Updates
+        <div className="space-y-8">
+          <div className="flex items-center justify-between border-b border-white/5 pb-4">
+            <h2 className="text-3xl font-display font-bold text-white text-bulge">Live Feed <span className="text-white/20 text-2xl font-normal ml-2">({questions.length})</span></h2>
+            <span className="flex items-center text-[10px] font-black tracking-widest uppercase text-green-400 bg-green-900/10 px-4 py-2 rounded-full border border-green-500/20 shadow-[0_0_10px_rgba(74,222,128,0.1)]">
+              <span className="w-2 h-2 bg-green-400 rounded-full mr-2 animate-ping"></span>
+              Socket Active
             </span>
           </div>
 
           {questions.length === 0 && (
-            <div className="text-center py-10 text-gray-400">
-              No questions yet. Be the first to ask!
+            <div className="text-center py-24 bg-white/5 rounded-3xl border border-dashed border-white/10">
+              <p className="text-slate-500 text-lg">The channel is quiet. Be the first to initiate.</p>
             </div>
           )}
 
           {questions.map((q) => (
-            <div key={q.id} className={`bg-white rounded-lg shadow transition-all duration-300 ${q.status === QuestionStatus.ESCALATED ? 'ring-2 ring-red-400 order-first' : ''}`}>
+            <div key={q.id} className={`group relative rounded-3xl transition-all duration-500 animate-fade-in
+                ${q.status === QuestionStatus.ESCALATED 
+                    ? 'glass-panel-gold transform scale-[1.01] shadow-[0_0_30px_rgba(245,158,11,0.15)] z-20' 
+                    : 'glass-panel bg-slate-900/40 hover:bg-slate-900/60 border-l-4 border-l-purple-500/50'}`}>
               
               {/* Question Header */}
-              <div className="p-5 border-b border-gray-100">
+              <div className="p-8">
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
-                    <div className="flex items-center space-x-2 mb-1">
-                      <span className="font-semibold text-gray-900">{q.username}</span>
-                      <span className="text-xs text-gray-400">• {new Date(q.timestamp).toLocaleTimeString()}</span>
+                    <div className="flex items-center gap-4 mb-4">
+                      <span className={`font-bold text-sm tracking-widest uppercase ${q.status === QuestionStatus.ESCALATED ? 'text-amber-400 drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]' : 'text-purple-400'}`}>
+                          {q.username}
+                      </span>
+                      <span className="text-xs text-slate-500 font-mono">{new Date(q.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                      
                       {q.status === QuestionStatus.ESCALATED && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-amber-500 text-black shadow-[0_0_15px_rgba(245,158,11,0.6)] animate-pulse">
                           <TrendingUp className="w-3 h-3 mr-1" /> Escalated
                         </span>
                       )}
                       {q.status === QuestionStatus.ANSWERED && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
-                          <CheckCircle className="w-3 h-3 mr-1" /> Answered
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-green-500/10 text-green-400 border border-green-500/20 shadow-[0_0_10px_rgba(74,222,128,0.2)]">
+                          <CheckCircle className="w-3 h-3 mr-1" /> Resolved
                         </span>
                       )}
                       {q.status === QuestionStatus.PENDING && (
-                         <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">
-                         Pending
-                       </span>
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-slate-500/10 text-slate-400 border border-slate-500/20 shadow-[0_0_10px_rgba(148,163,184,0.1)]">
+                          <Clock className="w-3 h-3 mr-1" /> Pending
+                        </span>
                       )}
                     </div>
-                    <p className="text-lg text-gray-800">{q.content}</p>
+                    <p className={`text-xl md:text-2xl font-medium leading-relaxed ${q.status === QuestionStatus.ESCALATED ? 'text-white font-display' : 'text-slate-200'}`}>
+                        {q.content}
+                    </p>
                   </div>
 
                   {/* Admin Actions */}
                   {user?.role === UserRole.ADMIN && (
-                    <div className="flex space-x-2 ml-4">
+                    <div className="flex flex-col gap-3 ml-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       {q.status !== QuestionStatus.ANSWERED && (
                          <button 
                          onClick={() => handleStatusChange(q.id, QuestionStatus.ANSWERED)}
-                         className="text-xs bg-green-50 text-green-600 px-2 py-1 rounded border border-green-200 hover:bg-green-100"
+                         className="p-3 bg-green-500/10 text-green-400 rounded-xl hover:bg-green-500 hover:text-black transition-all border border-green-500/20 shadow hover:shadow-[0_0_15px_rgba(74,222,128,0.4)]"
+                         title="Mark Answered"
                        >
-                         Mark Answered
+                         <CheckCircle className="w-5 h-5" />
                        </button>
                       )}
                       {q.status !== QuestionStatus.ESCALATED && (
                         <button 
                           onClick={() => handleStatusChange(q.id, QuestionStatus.ESCALATED)}
-                          className="text-xs bg-red-50 text-red-600 px-2 py-1 rounded border border-red-200 hover:bg-red-100"
+                          className="p-3 bg-amber-500/10 text-amber-400 rounded-xl hover:bg-amber-500 hover:text-black transition-all border border-amber-500/20 shadow hover:shadow-[0_0_15px_rgba(245,158,11,0.4)]"
+                          title="Escalate Priority"
                         >
-                          Escalate
+                          <TrendingUp className="w-5 h-5" />
                         </button>
                       )}
                     </div>
@@ -336,57 +408,79 @@ const Dashboard = ({ user, onLogout }: { user: User | null, onLogout: () => void
               </div>
 
               {/* Answers Section */}
-              <div className="bg-gray-50 p-5 rounded-b-lg">
-                <div className="space-y-3 mb-4 max-h-60 overflow-y-auto pr-2">
+              <div className="bg-black/30 p-8 rounded-b-3xl border-t border-white/5 backdrop-blur-md">
+                <div className="space-y-5 mb-6 max-h-[400px] overflow-y-auto pr-3 custom-scrollbar">
                   {q.answers.map((a) => (
-                    <div key={a.id} className={`flex flex-col ${a.isAiGenerated ? 'items-start' : 'items-start'}`}>
-                      <div className={`rounded-lg p-3 text-sm max-w-[90%] ${a.isAiGenerated ? 'bg-indigo-50 border border-indigo-100' : 'bg-white border border-gray-200'}`}>
-                         <div className="flex items-center justify-between mb-1">
-                            <span className={`font-semibold text-xs ${a.isAiGenerated ? 'text-indigo-600 flex items-center' : 'text-gray-700'}`}>
-                                {a.isAiGenerated && <Sparkles className="w-3 h-3 mr-1"/>}
-                                {a.username}
+                    <div key={a.id} className="flex flex-col items-start animate-fade-in">
+                      <div className={`rounded-2xl p-5 text-sm max-w-[95%] shadow-lg relative overflow-hidden group/answer
+                          ${a.isAiGenerated 
+                             ? 'bg-gradient-to-br from-indigo-900/40 to-purple-900/40 border border-indigo-500/30 text-indigo-100' 
+                             : 'bg-white/5 border border-white/5 text-slate-300 hover:bg-white/10 transition-colors'}`}>
+                         
+                         {a.isAiGenerated && (
+                            <>
+                                <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/20 blur-3xl rounded-full"></div>
+                                <div className="absolute -left-10 -bottom-10 w-24 h-24 bg-purple-500/20 blur-3xl rounded-full"></div>
+                            </>
+                         )}
+
+                         <div className="flex items-center justify-between mb-3 pb-3 border-b border-white/5 relative z-10">
+                            <span className={`font-bold text-xs uppercase tracking-widest flex items-center ${a.isAiGenerated ? 'text-indigo-300' : 'text-slate-400'}`}>
+                                {a.isAiGenerated ? (
+                                    <><Sparkles className="w-4 h-4 mr-2 text-indigo-400 animate-pulse" /> AI Assistant</>
+                                ) : (
+                                    <>{a.userId === 'u1' && <Shield className="w-4 h-4 mr-2 text-amber-500 drop-shadow-md" />} {a.username}</>
+                                )}
                             </span>
-                            <span className="text-[10px] text-gray-400 ml-2">{new Date(a.timestamp).toLocaleTimeString()}</span>
+                            <span className="text-[10px] text-white/20 font-mono">{new Date(a.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>
                          </div>
-                         <p className="text-gray-700">{a.content}</p>
+                         <p className="leading-7 relative z-10 text-[15px]">{a.content}</p>
                       </div>
                     </div>
                   ))}
-                  {q.answers.length === 0 && <p className="text-sm text-gray-400 italic">No answers yet.</p>}
+                  {q.answers.length === 0 && <p className="text-sm text-slate-600 italic pl-2">No responses yet. Start the conversation.</p>}
                 </div>
 
                 {/* Reply Input */}
-                <div className="flex items-center gap-2">
-                  <input 
-                    type="text" 
-                    placeholder="Type an answer..." 
-                    className="flex-1 text-sm border-gray-300 rounded-md border p-2 focus:ring-1 focus:ring-blue-500 focus:outline-none"
-                    value={replyContent[q.id] || ''}
-                    onChange={(e) => setReplyContent(prev => ({ ...prev, [q.id]: e.target.value }))}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handlePostAnswer(q.id);
-                    }}
-                  />
+                <div className="flex items-center gap-4">
+                  <div className="relative flex-1 group/input">
+                    <input 
+                        type="text" 
+                        placeholder="Contribute your knowledge..." 
+                        className="w-full bg-black/40 border border-white/10 rounded-xl py-4 pl-6 pr-12 text-sm focus:ring-1 focus:ring-purple-500 focus:border-purple-500 text-white placeholder-slate-600 transition-all hover:bg-black/60"
+                        value={replyContent[q.id] || ''}
+                        onChange={(e) => setReplyContent(prev => ({ ...prev, [q.id]: e.target.value }))}
+                        onKeyDown={(e) => {
+                        if (e.key === 'Enter') handlePostAnswer(q.id);
+                        }}
+                    />
+                    <div className="absolute inset-0 rounded-xl bg-purple-500/5 pointer-events-none opacity-0 group-hover/input:opacity-100 transition-opacity"></div>
+                  </div>
+                  
                   <button 
                     onClick={() => handlePostAnswer(q.id)}
-                    className="text-blue-600 hover:text-blue-700 p-2"
+                    className="p-3.5 bg-white/5 text-purple-400 rounded-xl hover:bg-purple-600 hover:text-white transition-all border border-white/10 hover:border-purple-500 hover:shadow-[0_0_15px_rgba(147,51,234,0.4)]"
+                    title="Send Reply"
                   >
-                    <Send className="w-4 h-4" />
+                    <Send className="w-5 h-5" />
                   </button>
                   
                   {/* AI Feature Button */}
                   <button 
                     onClick={() => handleAskAI(q.id, q.content)}
                     disabled={loadingAI === q.id}
-                    className="flex items-center text-xs text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-md transition-colors"
-                    title="Ask Gemini AI for a suggestion"
+                    className={`flex items-center gap-2 px-4 py-3.5 rounded-xl text-xs font-bold transition-all border
+                        ${loadingAI === q.id 
+                            ? 'bg-indigo-900/20 text-indigo-300 border-indigo-500/30 cursor-wait' 
+                            : 'bg-indigo-950/30 text-indigo-400 border-indigo-500/20 hover:bg-indigo-900/60 hover:text-white hover:border-indigo-400 hover:shadow-[0_0_20px_rgba(99,102,241,0.3)]'}`}
+                    title="Generate AI Response"
                   >
                     {loadingAI === q.id ? (
-                        <div className="w-4 h-4 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+                        <div className="w-5 h-5 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin"></div>
                     ) : (
                         <>
-                            <Sparkles className="w-4 h-4 mr-1" />
-                            AI
+                            <Sparkles className="w-5 h-5" />
+                            <span className="hidden sm:inline">AI Auto-Reply</span>
                         </>
                     )}
                   </button>
@@ -418,7 +512,6 @@ export default function App() {
 
   const handleNavigate = (p: Page) => {
     if (p === 'DASHBOARD' && !user) {
-        // Guest mode access
         setUser(null);
     }
     setCurrentPage(p);

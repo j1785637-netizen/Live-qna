@@ -98,13 +98,23 @@ export const mockGetQuestions = async (): Promise<Question[]> => {
   });
 };
 
-export const mockPostQuestion = async (content: string, user?: User | null): Promise<Question> => {
+export const mockPostQuestion = async (content: string, user?: User | null, customName?: string): Promise<Question> => {
   await delay(300);
   const { users, questions } = getDb();
+  
+  let finalUsername = 'Guest';
+  if (user) {
+    finalUsername = user.username;
+  } else if (customName && customName.trim().length > 0) {
+    finalUsername = customName.trim();
+  } else {
+    finalUsername = `Guest_${Math.floor(Math.random() * 1000)}`;
+  }
+
   const newQuestion: Question = {
     id: `q${Date.now()}`,
     userId: user ? user.id : 'guest',
-    username: user ? user.username : `Guest_${Math.floor(Math.random() * 1000)}`,
+    username: finalUsername,
     content,
     status: QuestionStatus.PENDING,
     timestamp: new Date().toISOString(),
